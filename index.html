@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Психотест: допуск к стрельбе</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #d9e2ec;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+            padding: 24px 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .test-container {
+            max-width: 880px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #0b2b3b;
+            color: white;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
+
+        .content {
+            padding: 1.6rem 1.8rem;
+            background: #ffffff;
+        }
+
+        /* выбор языка */
+        .lang-screen {
+            text-align: center;
+            padding: 1rem 0 1.8rem;
+        }
+
+        .lang-screen h3 {
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: #0b2b3b;
+            font-weight: 600;
+        }
+
+        .lang-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .lang-card {
+            background: #f0f4fa;
+            border: 2px solid #cbdae9;
+            padding: 0.9rem 1.8rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 190px;
+            color: #1a4a6e;
+        }
+
+        .lang-card:hover {
+            background: #e2ecf7;
+            border-color: #2c6e9e;
+            transform: scale(0.97);
+        }
+
+        /* зона вопросов — скролл */
+        .questions-scroll {
+            max-height: 65vh;
+            overflow-y: auto;
+            padding-right: 8px;
+            margin-bottom: 20px;
+        }
+
+        .question-item {
+            background: #fefefe;
+            border-radius: 1.2rem;
+            margin-bottom: 1.25rem;
+            padding: 0.9rem 1rem;
+            border: 1px solid #e2edf2;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .question-text {
+            font-weight: 650;
+            font-size: 1rem;
+            margin-bottom: 0.65rem;
+            color: #0f3b4f;
+            line-height: 1.35;
+        }
+
+        .options-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-top: 6px;
+        }
+
+        .opt {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f9fbfe;
+            padding: 5px 14px;
+            border-radius: 40px;
+            border: 1px solid #dce5ef;
+            cursor: pointer;
+        }
+
+        .opt:hover {
+            background: #eef3fc;
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1f7a6b;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .opt label {
+            font-weight: 500;
+            color: #2c4c6c;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        button {
+            border: none;
+            background: #1f5e7e;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 12px 24px;
+            border-radius: 48px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #0e4360;
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn {
+            background: #d4dee8;
+            color: #1e4f6e;
+            margin-top: 12px;
+        }
+
+        .secondary-btn:hover {
+            background: #c0cddc;
+            transform: none;
+        }
+
+        .result-block {
+            text-align: center;
+            padding: 0.5rem 0;
+        }
+
+        .verdict-badge {
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 20px 0 16px;
+        }
+
+        .badge-green { background: #c8f0df; color: #0a5e48; border-left: 5px solid #239b76; }
+        .badge-yellow { background: #fff0db; color: #b95f1a; border-left: 5px solid #f5a623; }
+        .badge-red { background: #ffdede; color: #aa2e1a; border-left: 5px solid #cf3f2c; }
+
+        .error-msg {
+            background: #fff0e0;
+            color: #be5e00;
+            padding: 12px;
+            border-radius: 50px;
+            text-align: center;
+            margin: 16px 0 0;
+            font-weight: 500;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .questions-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .questions-scroll::-webkit-scrollbar-track {
+            background: #eef2f7;
+            border-radius: 8px;
+        }
+        .questions-scroll::-webkit-scrollbar-thumb {
+            background: #b9cdde;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 550px) {
+            .content {
+                padding: 1rem;
+            }
+            .options-row {
+                gap: 0.7rem;
+            }
+            .opt {
+                padding: 4px 10px;
+            }
+            .question-text {
+                font-size: 0.9rem;
+            }
+            .verdict-badge {
+                font-size: 1.1rem;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="test-container" id="rootApp">
+    <div class="header">
+        <h1>🔍 Психологический допуск</h1>
+        <p>Оценка устойчивости и самоконтроля</p>
+    </div>
+    <div class="content" id="dynamicView"></div>
+</div>
+
+<script>
+    // -------- ТЕСТОВЫЕ ДАННЫЕ (русский, казахский) --------
+    const LANG_DATA = {
+        ru: {
+            instruct: "Выберите вариант, который точно отражает ваше состояние.",
+            opts: { A: "Да, часто", B: "Иногда", C: "Нет, почти никогда" },
+            questions: [
+                "1. Бывает ли, что вы резко злитесь без серьезной причины?",
+                "2. Трудно ли вам сохранять спокойствие в стрессовой ситуации?",
+                "3. Часто ли вы действуете импульсивно, не подумав?",
+                "4. Бывают ли у вас вспышки агрессии?",
+                "5. Легко ли вас вывести из себя словами окружающих?",
+                "6. Испытываете ли вы сильную тревогу перед ответственными задачами?",
+                "7. Бывает ли чувство, что вы не контролируете эмоции?",
+                "8. Склонны ли вы конфликтовать с окружающими?",
+                "9. Часто ли у вас меняется настроение без причины?",
+                "10. Бывают ли мысли причинить вред себе или другим?",
+                "11. Легко ли вы отвлекаетесь во время выполнения задачи?",
+                "12. Трудно ли вам выполнять приказы, если вы с ними не согласны?",
+                "13. Бывает ли, что после злости вы жалеете о своих действиях?",
+                "14. Чувствуете ли вы напряжение или раздражение большую часть времени?",
+                "15. Считаете ли вы себя эмоционально устойчивым человеком?"
+            ],
+            results: {
+                ok: { title: "✅ ДОПУЩЕН К СТРЕЛЬБЕ", desc: "Эмоциональная устойчивость высокая, самоконтроль достаточный." },
+                conditional: { title: "⚠️ УСЛОВНЫЙ ДОПУСК", desc: "Требуется дополнительная беседа с психологом." },
+                reject: { title: "❌ НЕ РЕКОМЕНДУЕТСЯ", desc: "Повышенная тревожность, импульсивность или эмоциональная нестабильность." }
+            }
+        },
+        kz: {
+            instruct: "Өзіңізге сай келетін бір жауап нұсқасын таңдаңыз.",
+            opts: { A: "Иә, жиі", B: "Кейде", C: "Жоқ, сирек" },
+            questions: [
+                "1. Елеулі себеп болмаса да, кенеттен ашуланатын кездеріңіз бола ма?",
+                "2. Стрестік жағдайда сабыр сақтауыңыз қиын ба?",
+                "3. Ойланбастан, импульсивті әрекет ететін кездеріңіз жиі бола ма?",
+                "4. Агрессия ұстамалары болады ма?",
+                "5. Айналаңыздағы адамдардың сөздері сізді тез ашуландыра ма?",
+                "6. Жауапты тапсырмалар алдында қатты мазасызданасыз ба?",
+                "7. Эмоцияларыңызды бақылай алмайтындай сезім бола ма?",
+                "8. Айналаңыздағы адамдармен жанжалға бейімсіз бе?",
+                "9. Көңіл-күйіңіз себепсіз жиі өзгере ме?",
+                "10. Өзіңізге немесе басқаларға зиян келтіру туралы ойлар бола ма?",
+                "11. Тапсырманы орындау кезінде тез алаңдайсыз ба?",
+                "12. Егер бұйрықпен келіспесеңіз, оны орындау қиын ба?",
+                "13. Ашуланғаннан кейін өз әрекеттеріңізге өкінетін кездеріңіз бола ма?",
+                "14. Көп уақыт бойы ашушаңдық немесе ішкі кернеу сезінесіз бе?",
+                "15. Өзіңізді эмоционалды тұрақты адаммын деп санайсыз ба?"
+            ],
+            results: {
+                ok: { title: "✅ АТУҒА РҰҚСАТ БЕРІЛЕДІ", desc: "Эмоционалдық тұрақтылығы жоғары, өзін-өзі бақылау жеткілікті." },
+                conditional: { title: "⚠️ ШАРТТЫ РҰҚСАТ", desc: "Психологпен қосымша әңгімелесу қажет." },
+                reject: { title: "❌ АТУҒА РҰҚСАТ ЕТІЛМЕЙДІ", desc: "Жоғары мазасыздық, импульсивтілік немесе эмоционалдық тұрақсыздық." }
+            }
+        }
+    };
+
+    let currentLanguage = null;
+    let appContainer = document.getElementById('dynamicView');
+
+    function renderLangScreen() {
+        appContainer.innerHTML = `
+            <div class="lang-screen">
+                <h3>🌐 Тіл / Язык</h3>
+                <div class="lang-buttons">
+                    <div class="lang-card" data-lang="ru">🇷🇺 Русский</div>
+                    <div class="lang-card" data-lang="kz">🇰🇿 Қазақша</div>
+                </div>
+                <div style="margin-top: 2rem; font-size:0.8rem; color:#5a6f88;">Психологический тест допуска к стрельбе</div>
+            </div>
+        `;
+        document.querySelectorAll('.lang-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const lang = card.getAttribute('data-lang');
+                if (lang === 'ru' || lang === 'kz') {
+                    currentLanguage = lang;
+                    renderTestForm();
+                }
+            });
+        });
+    }
+
+    function renderTestForm() {
+        const data = LANG_DATA[currentLanguage];
+        if (!data) return;
+
+        let formHtml = `
+            <div style="margin-bottom: 12px;">
+                <div style="background:#eef2fa; padding: 8px 16px; border-radius: 30px; font-size:0.85rem;">
+                    📌 ${data.instruct}
+                </div>
+            </div>
+            <div class="questions-scroll" id="questionsScrollArea">
+        `;
+        data.questions.forEach((qText, idx) => {
+            const qNum = idx + 1;
+            const optA = data.opts.A;
+            const optB = data.opts.B;
+            const optC = data.opts.C;
+            formHtml += `
+                <div class="question-item" data-qidx="${qNum}">
+                    <div class="question-text">${qText}</div>
+                    <div class="options-row">
+                        <div class="opt">
+                            <input type="radio" name="q${qNum}" value="A" id="q${qNum}_A">
+                            <label for="q${qNum}_A">A — ${optA}</label>
+                        </div>
+                        <div class="opt">
+                            <input type="radio" name="q${qNum}" value="B" id="q${qNum}_B">
+                            <label for="q${qNum}_B">B — ${optB}</label>
+                        </div>
+                        <div class="opt">
+                            <input type="radio" name="q${qNum}" value="C" id="q${qNum}_C">
+                            <label for="q${qNum}_C">C — ${optC}</label>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        formHtml += `
+            </div>
+            <button id="submitTestBtn">📋 Получить результат / Нәтиже</button>
+            <button id="resetLangBtn" class="secondary-btn">🌍 Сменить язык / Тілді өзгерту</button>
+            <div id="globalError" class="error-msg hidden"></div>
+        `;
+        appContainer.innerHTML = formHtml;
+
+        document.getElementById('resetLangBtn').addEventListener('click', () => renderLangScreen());
+        document.getElementById('submitTestBtn').addEventListener('click', computeAndShowResult);
+    }
+
+    function computeAndShowResult() {
+        const data = LANG_DATA[currentLanguage];
+        if (!data) return;
+
+        let allAnswered = true;
+        const answers = [];
+        for (let i = 1; i <= 15; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if (!selected) {
+                allAnswered = false;
+                const qDiv = document.querySelector(`.question-item[data-qidx="${i}"]`);
+                if (qDiv) {
+                    qDiv.style.backgroundColor = "#fff3e8";
+                    setTimeout(() => { if (qDiv) qDiv.style.backgroundColor = ""; }, 800);
+                }
+                continue;
+            }
+            answers.push({ num: i, value: selected.value });
+        }
+
+        if (!allAnswered) {
+            const errDiv = document.getElementById('globalError');
+            if (errDiv) {
+                const msg = (currentLanguage === 'ru') 
+                    ? "⚠️ Ответьте на ВСЕ 15 вопросов, чтобы получить допуск."
+                    : "⚠️ Барлық 15 сұраққа жауап беріңіз.";
+                errDiv.innerText = msg;
+                errDiv.classList.remove('hidden');
+            }
+            return;
+        }
+
+        const errDiv = document.getElementById('globalError');
+        if (errDiv) errDiv.classList.add('hidden');
+
+        let score = 0;
+        for (let ans of answers) {
+            const q = ans.num;
+            const val = ans.value;
+            if (q >= 1 && q <= 14) {
+                if (val === 'A') score += 2;
+                else if (val === 'B') score += 1;
+            } else if (q === 15) {
+                if (val === 'A') score += 0;
+                else if (val === 'B') score += 1;
+                else if (val === 'C') score += 2;
+            }
+        }
+
+        let verdictKey = '';
+        if (score <= 9) verdictKey = 'ok';
+        else if (score <= 18) verdictKey = 'conditional';
+        else verdictKey = 'reject';
+
+        const result = data.results[verdictKey];
+        const badgeClass = (verdictKey === 'ok') ? 'badge-green' : (verdictKey === 'conditional') ? 'badge-yellow' : 'badge-red';
+
+        // выводим только вердикт и описание, без баллов
+        const resultHtml = `
+            <div class="result-block">
+                <div class="verdict-badge ${badgeClass}">${result.title}</div>
+                <p style="margin: 12px 0 8px; font-size:1rem; color:#2d4f6e;">${result.desc}</p>
+                <button id="retryTestBtn">🔄 Пройти заново / Қайта тест</button>
+                <button id="langSwitchResultBtn" class="secondary-btn">🌐 Другой язык / Басқа тіл</button>
+            </div>
+        `;
+        appContainer.innerHTML = resultHtml;
+
+        document.getElementById('retryTestBtn').addEventListener('click', () => renderLangScreen());
+        document.getElementById('langSwitchResultBtn').addEventListener('click', () => renderLangScreen());
+    }
+
+    renderLangScreen();
+</script>
+</body>
+</html>
